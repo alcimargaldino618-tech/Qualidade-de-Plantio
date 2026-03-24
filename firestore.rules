@@ -1,0 +1,115 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() &&
+        (request.auth.token.email == "alcimargaldino618@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    function isUserAdmin() {
+      return isAuthenticated() && 
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+    }
+
+    function isAnyAdmin() {
+      return isAdmin() || isUserAdmin();
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidHeader(data) {
+      return data.id_analise is string &&
+             data.data is string &&
+             data.fazenda is string &&
+             data.talhao is string &&
+             data.createdBy == request.auth.uid;
+    }
+
+    function isValidRow(data) {
+      return data.id_analise is string &&
+             data.row_index is number &&
+             data.row_index >= 1 && data.row_index <= 30;
+    }
+
+    function isValidUser(data) {
+      return data.uid is string &&
+             data.email is string &&
+             data.role in ['admin', 'user'];
+    }
+
+    function isValidFazenda(data) {
+      return data.id is string &&
+             data.nome is string &&
+             data.nome.size() > 0 &&
+             data.nome.size() < 100 &&
+             data.createdBy == request.auth.uid;
+    }
+
+    function isValidTipoPlantio(data) {
+      return data.id is string &&
+             data.nome is string &&
+             data.nome.size() > 0 &&
+             data.nome.size() < 100 &&
+             data.createdBy == request.auth.uid;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /fazendas/{id} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidFazenda(request.resource.data);
+      allow update: if isAnyAdmin() || (isAuthenticated() && resource.data.createdBy == request.auth.uid && isValidFazenda(request.resource.data));
+      allow delete: if isAnyAdmin();
+    }
+
+    match /tipos_plantio/{id} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidTipoPlantio(request.resource.data);
+      allow update: if isAnyAdmin() || (isAuthenticated() && resource.data.createdBy == request.auth.uid && isValidTipoPlantio(request.resource.data));
+      allow delete: if isAnyAdmin();
+    }
+
+    match /users/{uid} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isOwner(uid) && isValidUser(request.resource.data) && 
+                      (request.resource.data.role == 'user' || isAdmin());
+      allow update: if isAnyAdmin() || (isOwner(uid) && request.resource.data.role == resource.data.role && isValidUser(request.resource.data));
+    }
+
+    match /cabecalho_analise/{id} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidHeader(request.resource.data);
+      allow update: if isAnyAdmin() || (isAuthenticated() && resource.data.createdBy == request.auth.uid && isValidHeader(request.resource.data));
+      allow delete: if isAnyAdmin();
+    }
+
+    match /controle_qualidade_plantio/{id} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidRow(request.resource.data);
+      allow update: if isAuthenticated() && isValidRow(request.resource.data);
+      allow delete: if isAnyAdmin();
+    }
+  }
+}

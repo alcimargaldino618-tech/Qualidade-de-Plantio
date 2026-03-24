@@ -1,0 +1,21 @@
+{
+  "name": "Estivas Plantio Vertical",
+  "short_name": "Estivas",
+  "description": "Sistema de Controle de Qualidade - Plantio Vertical",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#18181b",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "https://picsum.photos/seed/estivas/192/192",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://picsum.photos/seed/estivas/512/512",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

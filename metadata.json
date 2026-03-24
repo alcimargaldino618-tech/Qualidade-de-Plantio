@@ -1,0 +1,5 @@
+{
+  "name": "Remix: Controle de Qualidade",
+  "description": "Sistema de controle de qualidade para plantio vertical de cana-de-açúcar, com monitoramento de gemas, sulcos e desempenho vs metas.",
+  "requestFramePermissions": []
+}

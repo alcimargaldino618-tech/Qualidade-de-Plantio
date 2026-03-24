@@ -1,0 +1,107 @@
+{
+  "entities": {
+    "AnalysisHeader": {
+      "title": "AnalysisHeader",
+      "description": "Header information for a quality control analysis",
+      "type": "object",
+      "properties": {
+        "id_analise": { "type": "string" },
+        "data": { "type": "string", "format": "date" },
+        "fazenda": { "type": "string" },
+        "talhao": { "type": "string" },
+        "turno": { "type": "string" },
+        "tipo_plantio": { "type": "string" },
+        "safra": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id_analise", "data", "fazenda", "talhao", "createdBy"]
+    },
+    "AnalysisRow": {
+      "title": "AnalysisRow",
+      "description": "A single row of data (1-30) for a quality control analysis",
+      "type": "object",
+      "properties": {
+        "id_analise": { "type": "string" },
+        "row_index": { "type": "integer" },
+        "entrelinha_m": { "type": "number" },
+        "sulco_m_1": { "type": "number" },
+        "sulco_m_2": { "type": "number" },
+        "espacamento_rebolo_m": { "type": "number" },
+        "menor_rebolo_m": { "type": "number" },
+        "tamanho_rebolo_1": { "type": "number" },
+        "tamanho_rebolo_2": { "type": "number" },
+        "tamanho_rebolo_3": { "type": "number" },
+        "tamanho_rebolo_4": { "type": "number" },
+        "gemas_por_rebolo": { "type": "number" },
+        "total_gemas_metro": { "type": "number" },
+        "enraizada": { "type": "number" },
+        "brotada": { "type": "number" },
+        "brocada": { "type": "number" },
+        "danificada": { "type": "number" },
+        "esmagada": { "type": "number" },
+        "outras": { "type": "number" },
+        "gemas_viaveis_metro": { "type": "number" }
+      },
+      "required": ["id_analise", "row_index"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Application user profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "user"] }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Fazenda": {
+      "title": "Fazenda",
+      "description": "Registered farm",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "nome": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nome", "createdBy"]
+    },
+    "TipoPlantio": {
+      "title": "TipoPlantio",
+      "description": "Registered planting type",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "nome": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nome", "createdBy"]
+    }
+  },
+  "firestore": {
+    "fazendas/{id}": {
+      "schema": "Fazenda",
+      "description": "Collection of registered farms"
+    },
+    "tipos_plantio/{id}": {
+      "schema": "TipoPlantio",
+      "description": "Collection of registered planting types"
+    },
+    "cabecalho_analise/{id_analise}": {
+      "schema": "AnalysisHeader",
+      "description": "Collection of analysis headers"
+    },
+    "controle_qualidade_plantio/{rowId}": {
+      "schema": "AnalysisRow",
+      "description": "Collection of individual analysis rows"
+    },
+    "users/{uid}": {
+      "schema": "User",
+      "description": "User profiles"
+    }
+  }
+}
